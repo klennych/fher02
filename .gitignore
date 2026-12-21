@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.vercel/
+.DS_Store
+Thumbs.db
+feedback-log.json
+
+# Ignore raw un-optimized media files dropped in project root (web-ready versions live in assets/)
+/*.mp4
+/*.mov
+/*.webm
+/*.jpg
+/*.jpeg
+/*.png
+/*.webp

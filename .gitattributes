@@ -1,2 +1,8 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Track video & photo media binaries with Git LFS (keep assets/icons/ in normal Git so PWA & OG icons always load on Vercel)
+assets/videos/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+assets/user-videos/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+assets/photos/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+assets/photos/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
+assets/photos/**/*.png filter=lfs diff=lfs merge=lfs -text
+assets/photos/**/*.webp filter=lfs diff=lfs merge=lfs -text
+assets/photos/**/*.gif filter=lfs diff=lfs merge=lfs -text

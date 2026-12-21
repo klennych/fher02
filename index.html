@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little World For Lalli ❤️</title>
+  <meta
+    name="description"
+    content="Pssttt... Lalli!! Someone prepared a tiny magical world full of hugs, flowers & endless love just for you! 🥺💗🧸"
+  />
+  <meta name="theme-color" content="#ff6fa6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="For Lalli 🧸" />
+
+  <!-- Social Share Metadata (WhatsApp / Instagram / iMessage / Twitter) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://fher0.vercel.app/" />
+  <meta property="og:title" content="A Little World Made Just For Lalli ❤️" />
+  <meta
+    property="og:description"
+    content="Pssttt... Bangaram! Someone made a secret romantic teddy-bear universe just to see you smile & get well soon! 🥺💗🧸"
+  />
+  <meta property="og:image" content="https://fher0.vercel.app/assets/icons/og-icon.jpg" />
+  <meta property="og:image:secure_url" content="https://fher0.vercel.app/assets/icons/og-icon.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="A Little World Made Just For Lalli ❤️" />
+  <meta
+    name="twitter:description"
+    content="Pssttt... Bangaram! A secret romantic teddy-bear surprise made with endless love for you! 🥺💗🧸"
+  />
+  <meta name="twitter:image" content="https://fher0.vercel.app/assets/icons/og-icon.jpg" />
+
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/icons/icon-512.png" />
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/logo.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Dancing+Script:wght@600;700&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <!-- Global Ambient & Celebration Layers -->
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+  <canvas id="cursor-trail-canvas" aria-hidden="true"></canvas>
+
+  <!-- Top-Right Controls: Smile Meter + Music + Lock (Logout) -->
+  <div class="top-right-controls">
+    <span id="smile-meter-pill" class="smile-meter-pill hidden" title="Lalli's Smile Meter">
+      😊 Smile: <span id="smile-pct">10%</span>
+    </span>
+    <button
+      id="music-toggle-btn"
+      class="music-toggle"
+      type="button"
+      aria-pressed="false"
+      aria-label="Toggle background music"
+    >
+      <span class="music-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span id="music-label">Music: Off</span>
+    </button>
+    <button
+      id="top-lock-btn"
+      class="lock-btn hidden"
+      type="button"
+      aria-label="Lock and return to password screen"
+      title="Lock & Return Home"
+    >
+      🔒 Lock
+    </button>
+  </div>
+
+  <!-- =========================================================
+       SECRET PASSWORD GATE (FOR LALLI)
+       ========================================================= -->
+  <section id="password-gate" class="password-gate" aria-label="Secret Password Entrance">
+    <div class="aurora-orbs" aria-hidden="true">
+      <span class="aurora-orb orb-1"></span>
+      <span class="aurora-orb orb-2"></span>
+      <span class="aurora-orb orb-3"></span>
+    </div>
+    <div class="gate-moon" aria-hidden="true"></div>
+    <canvas id="gate-sky-canvas" class="gate-sky-canvas" aria-hidden="true"></canvas>
+
+    <div class="gate-flowers" aria-hidden="true">
+      <svg class="sway-flower f1" width="68" height="84" viewBox="0 0 70 80">
+        <path d="M35 80 Q38 55 35 34" stroke="#76b884" stroke-width="3" fill="none"/>
+        <circle cx="35" cy="24" r="8" fill="#ffb8d4"/>
+        <circle cx="24" cy="30" r="8" fill="#ffc9df"/>
+        <circle cx="46" cy="30" r="8" fill="#ffc9df"/>
+        <circle cx="28" cy="40" r="8" fill="#ffb8d4"/>
+        <circle cx="42" cy="40" r="8" fill="#ffb8d4"/>
+        <circle cx="35" cy="32" r="6" fill="#ffe587"/>
+      </svg>
+      <svg class="sway-flower f2" width="62" height="74" viewBox="0 0 70 80">
+        <path d="M35 80 Q31 55 35 34" stroke="#76b884" stroke-width="3" fill="none"/>
+        <circle cx="35" cy="24" r="7" fill="#d8bfff"/>
+        <circle cx="25" cy="31" r="7" fill="#e6d4ff"/>
+        <circle cx="45" cy="31" r="7" fill="#e6d4ff"/>
+        <circle cx="35" cy="32" r="5" fill="#fff099"/>
+      </svg>
+      <svg class="sway-flower f3" width="66" height="82" viewBox="0 0 70 80">
+        <path d="M35 80 Q37 55 35 34" stroke="#76b884" stroke-width="3" fill="none"/>
+        <circle cx="35" cy="24" r="8" fill="#ffe08a"/>
+        <circle cx="24" cy="30" r="8" fill="#ffebad"/>
+        <circle cx="46" cy="30" r="8" fill="#ffebad"/>
+        <circle cx="28" cy="40" r="8" fill="#ffe08a"/>
+        <circle cx="42" cy="40" r="8" fill="#ffe08a"/>
+        <circle cx="35" cy="32" r="6" fill="#ff8ab5"/>
+      </svg>
+      <svg class="sway-flower f4" width="62" height="74" viewBox="0 0 70 80">
+        <path d="M35 80 Q32 55 35 34" stroke="#76b884" stroke-width="3" fill="none"/>
+        <circle cx="35" cy="24" r="7" fill="#ffb8d4"/>
+        <circle cx="25" cy="31" r="7" fill="#ffc9df"/>
+        <circle cx="45" cy="31" r="7" fill="#ffc9df"/>
+        <circle cx="35" cy="32" r="5" fill="#ffe587"/>
+      </svg>
+      <svg class="sway-flower f5" width="68" height="84" viewBox="0 0 70 80">
+        <path d="M35 80 Q37 55 35 34" stroke="#76b884" stroke-width="3" fill="none"/>
+        <circle cx="35" cy="24" r="8" fill="#d8bfff"/>
+        <circle cx="24" cy="30" r="8" fill="#e6d4ff"/>
+        <circle cx="46" cy="30" r="8" fill="#e6d4ff"/>
+        <circle cx="35" cy="32" r="6" fill="#ffe587"/>
+      </svg>
+    </div>
+
+    <div class="gate-card">
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px;">
+        <img src="assets/icons/logo.svg" alt="Lalli's Little World Logo" class="brand-mini-logo" />
+        <span style="font-size:0.82rem;font-weight:700;color:#ffd5e8;letter-spacing:0.04em;">LALLI'S LITTLE WORLD</span>
+      </div>
+      <div id="gate-bears-stage" class="gate-bears-stage"></div>
+
+      <h1 class="gate-title">Pssttt... Lalli!! Someone has prepared something super special for you! 🥺💗</h1>
+      <p class="gate-subtitle">Welcome to a little world made with endless love for our Bangaram. 🧸✨</p>
+      <p class="gate-hint">Only my sweetest girl knows our secret code. 🔐💕</p>
+
+      <div id="pin-row" class="pin-row">
+        <div class="pin-dots" aria-label="4-digit password input">
+          <div class="pin-slot" aria-hidden="true"></div>
+          <div class="pin-slot" aria-hidden="true"></div>
+          <div class="pin-slot" aria-hidden="true"></div>
+          <div class="pin-slot" aria-hidden="true"></div>
+        </div>
+        <button
+          id="toggle-visibility-btn"
+          class="toggle-visibility-btn"
+          type="button"
+          aria-label="Show secret code"
+          title="Show / Hide Code"
+        >
+          👁️
+        </button>
+      </div>
+
+      <div id="gate-feedback" class="gate-feedback" role="status" aria-live="polite"></div>
+
+      <div class="keypad" role="group" aria-label="Secret code keypad">
+        <button class="key-btn" type="button" data-digit="1">1</button>
+        <button class="key-btn" type="button" data-digit="2">2</button>
+        <button class="key-btn" type="button" data-digit="3">3</button>
+        <button class="key-btn" type="button" data-digit="4">4</button>
+        <button class="key-btn" type="button" data-digit="5">5</button>
+        <button class="key-btn" type="button" data-digit="6">6</button>
+        <button class="key-btn" type="button" data-digit="7">7</button>
+        <button class="key-btn" type="button" data-digit="8">8</button>
+        <button class="key-btn" type="button" data-digit="9">9</button>
+        <button id="key-clear" class="key-btn key-action" type="button">Clear</button>
+        <button class="key-btn" type="button" data-digit="0">0</button>
+        <button id="key-back" class="key-btn key-action" type="button" aria-label="Backspace">⌫</button>
+      </div>
+
+      <button id="heart-enter-btn" class="heart-enter-btn" type="button">
+        <svg viewBox="0 0 220 96" aria-hidden="true">
+          <defs>
+            <linearGradient id="heartBtnGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ff93c0" />
+              <stop offset="100%" stop-color="#ff4b8d" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M110 90 C52 70 10 50 10 27 C10 11 26 4 46 6 C72 8 94 18 110 30 C126 18 148 8 174 6 C194 4 210 11 210 27 C210 50 168 70 110 90 Z"
+            fill="url(#heartBtnGrad)"
+            stroke="#fff4f9"
+            stroke-width="3"
+          />
+        </svg>
+        <span>Enter ❤️</span>
+      </button>
+    </div>
+
+    <!-- Admin Panel (Unlocked with 1433) -->
+    <div id="admin-panel" class="admin-panel hidden" role="dialog" aria-label="Admin Feedback Inbox">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <h2 style="margin:0;font-size:1.25rem;color:#ffe4f1;">🔐 Admin Inbox — Lalli's Replies</h2>
+        <span style="font-size:0.78rem;color:#ffd0e5;">Mail target: klennyok@gmail.com</span>
+      </div>
+      <div id="admin-list" class="admin-list"></div>
+      <div class="admin-actions">
+        <button id="admin-refresh-btn" class="btn-romantic cream" type="button">🔄 Refresh</button>
+        <a id="admin-mailto-btn" class="btn-romantic lavender" href="mailto:klennyok@gmail.com" style="text-decoration:none;">✉️ Open in Mail</a>
+        <button id="admin-clear-btn" class="btn-romantic cream" type="button">🗑️ Clear Local</button>
+        <button id="admin-back-btn" class="btn-romantic" type="button">← Back to Lock Screen</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN STORYBOOK WORLD (PAGE-INSIDE-TO-PAGE-INSIDE)
+       ========================================================= -->
+  <main id="world-main" class="world-main hidden">
+    <div class="aurora-orbs world-aurora" aria-hidden="true">
+      <span class="aurora-orb orb-1"></span>
+      <span class="aurora-orb orb-2"></span>
+      <span class="aurora-orb orb-3"></span>
+    </div>
+    <canvas id="world-ambient-canvas" class="world-ambient-canvas" aria-hidden="true"></canvas>
+    <div id="chapter-pill" class="chapter-pill">Page 1 of 10 • Welcome 🌷</div>
+
+    <!-- PAGE 1: CINEMATIC WELCOME -->
+    <section class="book-page welcome-section is-active" data-page="0" data-title="Welcome 🌷">
+      <div class="page-inner">
+        <div class="welcome-grid">
+          <div class="welcome-video-frame">
+            <video
+              id="welcome-video"
+              data-src="assets/videos/welcome-hug.mp4"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+            ></video>
+            <div class="video-caption-pill">🧸 Big warm hug for my Lalli ❤️</div>
+          </div>
+
+          <div class="glass-card welcome-dialogue">
+            <span class="section-tag">🌷 For My Sweetest Lalli</span>
+            <div id="welcome-typing-lines" class="typing-lines">
+              <p class="typed-line" data-text="Heyyy Lalli... 🥺💗"></p>
+              <p class="typed-line" data-text="heard you aren't feeling well today, and all I want right now is to bring a warm smile to your face... 🥺💗"></p>
+              <p class="typed-line" data-text="so instead of just sending a normal text, I made this tiny world from scratch just for you, Bangaram. 🧸❤️"></p>
+              <p class="typed-line" data-text="ninnu chala miss avthunna ra... even when I'm not right beside you, I'm always with you in every line here. 🫂✨"></p>
+              <p class="typed-line final-line" data-text="hope this makes you smile even a little bit... tap below when you're ready, my bestieeee. 🥺🌷"></p>
+            </div>
+
+            <button id="welcome-next-btn" class="btn-romantic scroll-down-btn" type="button">
+              <span>Next Page → Our Story 📖💗</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: TEDDY BEAR LOVE STORY (8 UNIQUE VIDEOS INSIDE ONE PAGE) -->
+    <section class="book-page story-section" data-page="1" data-title="Love Story 🎬">
+      <div class="page-inner text-center">
+        <span class="section-tag">🎬 Our Animated Storybook</span>
+        <h2 class="section-heading">Our Teddy Bear Love Story 🧸💞</h2>
+
+        <div class="story-theater">
+          <div id="story-scene-tabs" class="story-scene-tabs" role="tablist" aria-label="Love story scenes"></div>
+
+          <div class="story-stage-video-wrap">
+            <video
+              id="story-stage-video"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+            ></video>
+          </div>
+
+          <div class="story-scene-info">
+            <span id="story-scene-badge" class="scene-badge">SCENE 1 OF 8</span>
+            <h3 id="story-scene-title">THE BIG HUG</h3>
+            <p id="story-scene-desc"></p>
+          </div>
+
+          <div class="story-controls-row">
+            <button id="prev-scene-btn" class="btn-romantic cream" type="button">← Prev Scene</button>
+            <button id="next-scene-btn" class="btn-romantic" type="button">Next Scene → 🎬</button>
+            <button id="story-to-letter-btn" class="btn-romantic lavender" type="button">Open My Letter Page 💌 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: A LITTLE MESSAGE FROM MY HEART -->
+    <section class="book-page letter-section" data-page="2" data-title="My Letter 💌">
+      <div class="page-inner">
+        <div class="text-center">
+          <span class="section-tag">💌 Straight From My Heart</span>
+          <h2 class="section-heading">A Little Message For You, Lalli 🥺❤️</h2>
+          <p class="section-sub">Tap the heart seal to open your letter, Chinni! 💗</p>
+        </div>
+
+        <div class="letter-stage">
+          <div class="envelope-container">
+            <div
+              id="envelope-wrapper"
+              class="envelope-wrapper"
+              role="button"
+              tabindex="0"
+              aria-label="Open romantic letter"
+            >
+              <div class="env-body">
+                <div class="env-flap"></div>
+                <div class="env-pocket"></div>
+                <div class="env-seal" aria-hidden="true">❤️</div>
+              </div>
+            </div>
+            <p id="env-prompt" class="env-prompt">Tap the envelope to open, Bangaram 💌✨</p>
+
+            <div id="letter-paper" class="letter-paper">
+              <div id="letter-text" class="letter-text"></div>
+            </div>
+          </div>
+
+          <div class="letter-companion">
+            <div id="letter-bear-container"></div>
+            <span class="letter-companion-caption">Miss you chala ra Lalli 🧸💗</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: THE FLOWER GARDEN -->
+    <section class="book-page garden-section" data-page="3" data-title="Flower Garden 🌹">
+      <div class="page-inner text-center">
+        <span class="section-tag">🌹 Magical Garden For Lalli</span>
+        <h2 class="section-heading">The Flower Garden 🌸🌷🌻</h2>
+
+        <div id="garden-stage" class="garden-stage" title="Tap anywhere in the garden to grow a flower for Lalli!">
+          <canvas id="garden-canvas" class="garden-canvas"></canvas>
+          <div id="flower-count-badge" class="flower-count-badge">🌸 12 flowers blooming for Lalli</div>
+          <div id="garden-bears-overlay" class="garden-bears-overlay"></div>
+        </div>
+
+        <div class="garden-controls">
+          <button id="grow-flower-btn" class="btn-romantic" type="button">
+            Click to grow a flower for me 🌷
+          </button>
+          <button id="hundred-flowers-btn" class="btn-romantic lavender" type="button">
+            Send her 100 flowers 💐
+          </button>
+        </div>
+
+        <p class="garden-quote">
+          “If I could, I would bring you every flower in the world, Lalli, just to see that cute smile again! Nuvvu navvithe naku chala happy ga untundi Bangaram! 😊💗”
+        </p>
+      </div>
+    </section>
+
+    <!-- PAGE 5: TEDDY BEAR HUG STATION (4 BRAND NEW UNIQUE VIDEOS) -->
+    <section class="book-page hug-station-section" data-page="4" data-title="Hug Station 🧸">
+      <div class="page-inner">
+        <div class="glass-card hug-station-card">
+          <span class="section-tag">🧸 Unlimited Cuddles For Bangaram</span>
+          <h2 class="section-heading">Need a hug, Lalli? Come here, sweetheart! 🥺🤗</h2>
+
+          <div class="hug-video-box">
+            <video
+              id="hug-station-video"
+              data-src="assets/videos/hug-station-hug.mp4"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+            ></video>
+          </div>
+
+          <div id="hug-message-box" class="hug-message-box" role="status" aria-live="polite">
+            Whenever you miss me, tap any button below ra Lalli! 🤗💗
+          </div>
+
+          <div class="hug-buttons">
+            <button class="btn-romantic hug-action-btn" type="button" data-hug="hug">
+              SEND ME A HUG 🤗
+            </button>
+            <button class="btn-romantic lavender hug-action-btn" type="button" data-hug="kiss">
+              FOREHEAD KISS 💋
+            </button>
+            <button class="btn-romantic cream hug-action-btn" type="button" data-hug="hand">
+              HOLD MY HAND ❤️
+            </button>
+            <button class="btn-romantic hug-action-btn" type="button" data-hug="extra">
+              ONE MORE HUG 🥺
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 6: LITTLE REASONS & CARE CARDS FOR MY BESTIEEEE -->
+    <section class="book-page reasons-section" data-page="5" data-title="For My Bestieeee 💗">
+      <div class="page-inner">
+        <div class="text-center">
+          <span class="section-tag">💗 Care Cards For Lalli</span>
+          <h2 class="section-heading">For My Sweetest Bestieeee 🥺💕</h2>
+          <p class="section-sub">Tap every heart card, Bangaram — this is everything I wish I could do for you right now! ☕🥞💗</p>
+        </div>
+
+        <div class="reasons-bears-row" aria-hidden="true">
+          <div id="reasons-bear-left"></div>
+          <div id="reasons-bear-right"></div>
+        </div>
+
+        <div class="reasons-grid">
+          <button class="heart-card" type="button">
+            <span class="heart-card-front">
+              <span class="heart-card-icon">🥺</span>
+              <span class="heart-card-label">Tap to open 💌</span>
+            </span>
+            <span class="heart-card-message">I really wish I were right beside you right now to take care of you and make everything lighter for you, Lalli! 🫂💗</span>
+          </button>
+
+          <button class="heart-card" type="button">
+            <span class="heart-card-front">
+              <span class="heart-card-icon">🧇</span>
+              <span class="heart-card-label">Tap to open 💌</span>
+            </span>
+            <span class="heart-card-message">If I were with you, I'd bring you crispy waffles, your favourite blue mocktail &amp; hot coffee right away! 🧇🍹☕💗</span>
+          </button>
+
+          <button class="heart-card" type="button">
+            <span class="heart-card-front">
+              <span class="heart-card-icon">🧸</span>
+              <span class="heart-card-label">Tap to open 💌</span>
+            </span>
+            <span class="heart-card-message">Even from far away, I am always with you, Bangaram — I'll take care of you and never leave you alone! 💞✨</span>
+          </button>
+
+          <button class="heart-card" type="button">
+            <span class="heart-card-front">
+              <span class="heart-card-icon">🌸</span>
+              <span class="heart-card-label">Tap to open 💌</span>
+            </span>
+            <span class="heart-card-message">I hope you will get well soon, my bestieeee!! Nuvvu tondaraga set avvu ra Lalli! 🥺❤️🌷</span>
+          </button>
+
+          <button class="heart-card" type="button">
+            <span class="heart-card-front">
+              <span class="heart-card-icon">💗</span>
+              <span class="heart-card-label">Tap to open 💌</span>
+            </span>
+            <span class="heart-card-message">Your smile makes everything better, Lalli! Nuvvu navvithe chalu ra naaku! 😊💖</span>
+          </button>
+
+          <button class="heart-card" type="button">
+            <span class="heart-card-front">
+              <span class="heart-card-icon">📱</span>
+              <span class="heart-card-label">Tap to open 💌</span>
+            </span>
+            <span class="heart-card-message">You are my favourite notification, bestieeee! Nee message kosam epudu wait chestha! 💓✨</span>
+          </button>
+
+          <button class="heart-card" type="button">
+            <span class="heart-card-front">
+              <span class="heart-card-icon">✨</span>
+              <span class="heart-card-label">Tap to open 💌</span>
+            </span>
+            <span class="heart-card-message">Even ordinary moments become special with you, Chinni — chala miss avthunna ra! 🧸💕</span>
+          </button>
+
+          <button class="heart-card" type="button">
+            <span class="heart-card-front">
+              <span class="heart-card-icon">👑</span>
+              <span class="heart-card-label">Tap to open 💌</span>
+            </span>
+            <span class="heart-card-message">You deserve all the happiness in this world, my bestieeee — you are so precious! 💝🥰</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 7: CARE MENU — ACTS OF SERVICE (LOVE LANGUAGE 1) -->
+    <section class="book-page care-menu-section" data-page="6" data-title="Care Menu ☕">
+      <div class="page-inner text-center">
+        <span class="section-tag">☕ Taking Care Of You</span>
+        <h2 class="section-heading">If I Were With You Today, Lalli ☕🥞</h2>
+        <p class="section-sub">Pick whatever you want right now, Bangaram — I wish I could do all of this for you in person 🥺💗</p>
+
+        <div class="love-lang-grid" id="care-menu-grid">
+          <button class="love-lang-tile" type="button" data-reply="Making crispy golden waffles with chocolate drizzle &amp; strawberries right now for my bestieeee! 🧇🍓💗 Sit cosy, Bangaram!">
+            <span class="tile-emoji">🧇</span>
+            <span>
+              <span class="tile-title">Crispy Waffles &amp; Breakfast</span>
+              <span class="tile-sub">Golden waffles made just how Lalli loves</span>
+            </span>
+          </button>
+
+          <button class="love-lang-tile" type="button" data-reply="Pouring a refreshing blue mocktail (or warm coffee if you want cosy!) right beside your bed, Lalli! 🍹☕💙">
+            <span class="tile-emoji">🍹</span>
+            <span>
+              <span class="tile-title">Blue Mocktail &amp; Hot Coffee</span>
+              <span class="tile-sub">Your favourite blue drink + warm sips</span>
+            </span>
+          </button>
+
+          <button class="love-lang-tile" type="button" data-reply="Medicine + warm water + soft blanket check! 💊💧 Tondaraga set avvu ra Lalli, please take proper rest!">
+            <span class="tile-emoji">💊</span>
+            <span>
+              <span class="tile-title">Medicine &amp; Warm Water Duty</span>
+              <span class="tile-sub">Reminding you gently without nagging 🥺</span>
+            </span>
+          </button>
+
+          <button class="love-lang-tile" type="button" data-reply="Sitting beside you, brushing your hair gently &amp; staying on call till you fall asleep peacefully 🎧💤💗">
+            <span class="tile-emoji">🎧</span>
+            <span>
+              <span class="tile-title">Head Massage &amp; Sleep Call</span>
+              <span class="tile-sub">I won't leave you alone for a second</span>
+            </span>
+          </button>
+        </div>
+
+        <div id="care-reply-box" class="live-chat-reply">Tap anything you need today, Lalli... 🥺💗</div>
+      </div>
+    </section>
+
+    <!-- PAGE 8: OPEN WHEN... — WORDS OF AFFIRMATION (LOVE LANGUAGE 2) -->
+    <section class="book-page open-when-section" data-page="7" data-title="Open When 💌">
+      <div class="page-inner text-center">
+        <span class="section-tag">💌 Little Notes For Lalli</span>
+        <h2 class="section-heading">Open When You Need Me, Lalli 💌🥺</h2>
+        <p class="section-sub">Little handwritten notes saved right here whenever you miss me or feel low 💕</p>
+
+        <div class="love-lang-grid" id="open-when-grid">
+          <button class="love-lang-tile" type="button" data-reply="Even if your body feels tired today, remember you're still my strongest, sweetest girl. Rest now, Bangaram — I've got you. 🫂💗">
+            <span class="tile-emoji">🤒</span>
+            <span>
+              <span class="tile-title">Open when you feel weak</span>
+              <span class="tile-sub">For the tough sick hours</span>
+            </span>
+          </button>
+
+          <button class="love-lang-tile" type="button" data-reply="Truth is, I'm missing you ten times more right now, Lalli... just call or text me anytime, I'm one ping away! 📱❤️">
+            <span class="tile-emoji">🥺</span>
+            <span>
+              <span class="tile-title">Open when you miss me</span>
+              <span class="tile-sub">Ninnu chala miss avthunna ra</span>
+            </span>
+          </button>
+
+          <button class="love-lang-tile" type="button" data-reply="Close your eyes, take a deep breath, and imagine our brown &amp; white bears hugging you tight until morning. Sweet dreams, Chinni 🌙✨">
+            <span class="tile-emoji">🌙</span>
+            <span>
+              <span class="tile-title">Open when you can't sleep</span>
+              <span class="tile-sub">Late-night comfort from me</span>
+            </span>
+          </button>
+
+          <button class="love-lang-tile" type="button" data-reply="Look how cute you look when you smile!! Seriously, your smile fixes my whole mood in 1 second, bestieeee 😊💖">
+            <span class="tile-emoji">😊</span>
+            <span>
+              <span class="tile-title">Open when you want a smile</span>
+              <span class="tile-sub">My favourite thing in the world</span>
+            </span>
+          </button>
+        </div>
+
+        <div id="open-when-reply" class="live-chat-reply">Pick any note to read what I typed for you... 💌</div>
+      </div>
+    </section>
+
+    <!-- PAGE 9: AFTER YOU RECOVER — QUALITY TIME (LOVE LANGUAGE 3) -->
+    <section class="book-page wishlist-section" data-page="8" data-title="Our Plans ✨">
+      <div class="page-inner text-center">
+        <span class="section-tag">🌟 Our Date Wishlist</span>
+        <h2 class="section-heading">Once You Get Well Soon, Bestieeee 🌟</h2>
+        <p class="section-sub">Tap the dates you want to lock in with me once you're feeling 100% better! 🤝💗</p>
+
+        <div class="love-lang-grid" id="wishlist-grid">
+          <button class="love-lang-tile" type="button" data-reply="Locked in!! 🚗✨ First thing after you recover: long drive, good music, and no stress at all!">
+            <span class="tile-emoji">🚗</span>
+            <span>
+              <span class="tile-title">Long Drive &amp; Music Together</span>
+              <span class="tile-sub">Just us, windows down &amp; laughs</span>
+            </span>
+          </button>
+
+          <button class="love-lang-tile" type="button" data-reply="Locked in!! 🧇🍹 Crispy waffles + icy blue mocktail date where I treat my bestieeee like a total queen!">
+            <span class="tile-emoji">🧇</span>
+            <span>
+              <span class="tile-title">Waffles &amp; Blue Mocktail Date</span>
+              <span class="tile-sub">All your favourite treats, zero distance</span>
+            </span>
+          </button>
+
+          <button class="love-lang-tile" type="button" data-reply="Locked in!! 🍦☕ Ice cream, coffee &amp; slow evening walk holding hands just like our teddy bears!">
+            <span class="tile-emoji">🍦</span>
+            <span>
+              <span class="tile-title">Ice Cream, Coffee &amp; Walk</span>
+              <span class="tile-sub">Walking slow &amp; talking endlessly</span>
+            </span>
+          </button>
+
+          <button class="love-lang-tile" type="button" data-reply="Locked in!! 🎬🧸 Cozy movie night + 100 real hugs to make up for every missed hug today!">
+            <span class="tile-emoji">🎬</span>
+            <span>
+              <span class="tile-title">Movie Night &amp; Real Hugs</span>
+              <span class="tile-sub">Making up for today's missed hugs</span>
+            </span>
+          </button>
+        </div>
+
+        <div id="wishlist-reply" class="live-chat-reply">Tap our dates to lock them in for after you recover! ✨</div>
+      </div>
+    </section>
+
+    <!-- PAGE 10: LOVE COUPONS — RECEIVING GIFTS (LOVE LANGUAGE 4) -->
+    <section class="book-page coupons-section" data-page="9" data-title="Love Coupons 🎟️">
+      <div class="page-inner text-center">
+        <span class="section-tag">🎟️ Special Passes For Bangaram</span>
+        <h2 class="section-heading">Unlimited Love Coupons For Lalli 🎟️💝</h2>
+        <p class="section-sub">Lifetime passes made just for you, Bangaram — tap any coupon to claim it anytime! ✨</p>
+
+        <div class="love-lang-grid" id="coupons-grid">
+          <button class="coupon-ticket" type="button" data-reply="Claimed!! 🤗❤️ Valid anytime, anywhere — one giant bear hug with zero time limit!">
+            <span class="tile-title">🤗 1 Unlimited Tight Hug Pass</span>
+            <span class="tile-sub">Redeem whenever you feel sad, tired, or miss me</span>
+            <span class="coupon-status">Tap to Claim 💗</span>
+          </button>
+
+          <button class="coupon-ticket" type="button" data-reply="Claimed!! 🧇🍹 Screenshot this and send it to me — waffles, blue mocktail &amp; coffee on me!">
+            <span class="tile-title">🧇🍹 1 Waffles &amp; Blue Mocktail Pass</span>
+            <span class="tile-sub">Loaded waffles, chilled blue mocktail &amp; coffee for Lalli</span>
+            <span class="coupon-status">Tap to Claim 💗</span>
+          </button>
+
+          <button class="coupon-ticket" type="button" data-reply="Claimed!! 📞🌙 Even at 3 AM, ping me and I'll be right there listening to you!">
+            <span class="tile-title">📞 1 Midnight Vent &amp; Listen Pass</span>
+            <span class="tile-sub">No judgement, just me listening to my Lalli</span>
+            <span class="coupon-status">Tap to Claim 💗</span>
+          </button>
+
+          <button class="coupon-ticket" type="button" data-reply="Claimed!! 👑🌷 One full pamper day where everything goes Lalli's way!">
+            <span class="tile-title">👑 1 Full Princess Pamper Day</span>
+            <span class="tile-sub">Zero chores, maximum love &amp; forehead kisses</span>
+            <span class="coupon-status">Tap to Claim 💗</span>
+          </button>
+        </div>
+
+        <div id="coupon-reply" class="live-chat-reply">None of these ever expire, Lalli... claim as many as you want! 🎟️💗</div>
+      </div>
+    </section>
+
+    <!-- PAGE 11: MOOD BOOSTER SPIN WHEEL (FUN INTERACTIVE SURPRISE) -->
+    <section class="book-page wheel-section" data-page="10" data-title="Mood Wheel 🎡">
+      <div class="page-inner">
+        <span class="section-tag">🎡 Spin For A Surprise</span>
+        <h2 class="section-heading">Lalli's Mood-Booster Wheel 🎡💗</h2>
+        <p class="section-sub">Feeling bored or tired, Bangaram? Spin the teddy wheel as many times as you want! ✨</p>
+
+        <div class="wheel-stage">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <canvas id="wheel-canvas" class="wheel-canvas" width="320" height="320"></canvas>
+          <button id="spin-wheel-btn" class="wheel-center-btn" type="button">SPIN! 💗</button>
+        </div>
+
+        <div id="wheel-result-box" class="live-chat-reply">Tap SPIN! in the middle to see what surprise you win, bestieeee! 🎉🥺</div>
+      </div>
+    </section>
+
+    <!-- PAGE 12: A LITTLE SURPRISE GIFT (3 UNIQUE GIFT HUG VIDEOS) -->
+    <section class="book-page gift-section" data-page="11" data-title="Surprise Gift 🎁">
+      <div class="page-inner">
+        <span class="section-tag">🎁 One More Surprise</span>
+        <h2 class="section-heading">Lalli, there's one more little surprise waiting for you! 🎁✨</h2>
+
+        <button id="gift-box-btn" class="gift-box-btn shaking" type="button" aria-label="Open your surprise gift">
+          <svg viewBox="0 0 180 180" width="175" height="175" aria-hidden="true">
+            <rect x="28" y="68" width="124" height="92" rx="16" fill="#ff9bc2" stroke="#3d2b2e" stroke-width="4" />
+            <rect x="78" y="68" width="24" height="92" fill="#ffe48f" stroke="#3d2b2e" stroke-width="3.5" />
+            <rect x="20" y="44" width="140" height="30" rx="10" fill="#ffb8d4" stroke="#3d2b2e" stroke-width="4" />
+            <rect x="78" y="44" width="24" height="30" fill="#ffe48f" stroke="#3d2b2e" stroke-width="3.5" />
+            <ellipse cx="70" cy="34" rx="22" ry="13" transform="rotate(-18 70 34)" fill="#ffe48f" stroke="#3d2b2e" stroke-width="3.5" />
+            <ellipse cx="110" cy="34" rx="22" ry="13" transform="rotate(18 110 34)" fill="#ffe48f" stroke="#3d2b2e" stroke-width="3.5" />
+            <circle cx="90" cy="38" r="10" fill="#ff6ea4" stroke="#3d2b2e" stroke-width="3.5" />
+          </svg>
+        </button>
+
+        <div id="gift-reveal" class="glass-card gift-reveal">
+          <video
+            id="gift-video"
+            data-src="assets/videos/gift-surprise-hug.mp4"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+          ></video>
+          <p id="gift-reveal-text" class="gift-reveal-text"></p>
+          <p id="gift-reveal-sub" class="section-sub" style="margin-bottom: 12px;"></p>
+          <button id="another-hug-btn" class="btn-romantic" type="button">
+            Open another hug ❤️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 13: LALLI'S SWEET MEMORIES (RANDOMIZED PHOTOS & VIDEOS, MIXED LOW CARDS + LONG SCREENS) -->
+    <section class="book-page memories-section" data-page="12" data-title="Our Memories 📸🎬">
+      <div class="page-inner">
+        <span class="section-tag">📸🎬 Lalli's Random Memories</span>
+        <h2 class="section-heading">Our Photos &amp; Videos Gallery 🥺💗</h2>
+
+        <div class="memories-toolbar">
+          <button class="filter-pill-btn active" type="button" data-filter="all">All Mix ✨</button>
+          <button class="filter-pill-btn" type="button" data-filter="photo">📸 Photos</button>
+          <button class="filter-pill-btn" type="button" data-filter="video">🎬 Videos</button>
+          <button id="shuffle-memories-btn" class="filter-pill-btn" type="button">🎲 Shuffle Random</button>
+        </div>
+
+        <div id="memories-grid" class="memories-masonry"></div>
+
+        <div class="memories-actions">
+          <button id="prev-photos-btn" class="btn-romantic cream hidden" type="button">
+            ← Prev Set
+          </button>
+          <span id="photos-page-label" class="section-tag hidden" style="margin:0;"></span>
+          <button id="next-photos-btn" class="btn-romantic lavender hidden" type="button">
+            More Random →
+          </button>
+          <input id="photo-upload-input" type="file" accept="image/*" multiple class="hidden" />
+          <button id="add-photos-btn" class="btn-romantic" type="button">
+            📸 Add More Photos
+          </button>
+          <button id="clear-photos-btn" class="btn-romantic cream hidden" type="button">
+            Reset Added
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clear No-Cuts Photo & Video Lightbox -->
+    <div id="photo-lightbox" class="photo-lightbox hidden" role="dialog" aria-modal="true" aria-label="Memory preview">
+      <span id="lightbox-id-badge" class="memory-id-badge"></span>
+      <img id="lightbox-img" src="" alt="Lalli memory" class="hidden" />
+      <video id="lightbox-video" controls playsinline class="hidden"></video>
+      <p id="lightbox-cap" class="photo-lightbox-cap"></p>
+      <div class="lightbox-controls">
+        <button id="lightbox-prev-btn" class="btn-romantic cream" type="button">← Prev</button>
+        <button id="lightbox-close-btn" class="btn-romantic" type="button">Close ✨</button>
+        <button id="lightbox-next-btn" class="btn-romantic lavender" type="button">Next →</button>
+      </div>
+    </div>
+
+    <!-- PAGE 14: HOLD MY HAND FOREVER (REAL HAND PICS & VIDEO + INTERACTIVE HOLD) -->
+    <section class="book-page hold-hand-section" data-page="13" data-title="Hold My Hand 🤝">
+      <div class="page-inner">
+        <div class="hold-hand-layout">
+          <div id="hand-frame-card" class="hand-frame-card">
+            <div class="hand-media-wrap">
+              <img id="hand-photo-el" src="assets/photos/Snapchat-1832191446.jpg" alt="Holding Lalli's hand" />
+              <video id="hand-video-el" class="hidden" autoplay muted loop playsinline preload="metadata"></video>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="hold-hand-btn" class="btn-romantic hand-hold-btn" type="button">
+                ✋ Press &amp; Hold My Hand ❤️
+              </button>
+              <button id="switch-hand-media-btn" class="btn-romantic cream" style="width:100%;" type="button">
+                Switch Hand Photo / Video 🤝
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card hold-hand-words">
+            <span class="section-tag">🤝 Safe With Me Forever</span>
+            <h2 class="section-heading" style="margin-bottom:10px;">Hold My Hand, Lalli 🥺❤️</h2>
+            <div id="hand-promise-lines" class="hand-promise-lines">
+              <p class="hand-promise-line" data-text="I feel so good whenever I'm with you, Lalli... I genuinely love your presence. 🥺💗"></p>
+              <p class="hand-promise-line" data-text="I will always make you feel comfortable and keep making you feel completely safe with me. 🫂✨"></p>
+              <p class="hand-promise-line" data-text="If I ever hurt you even a tiny bit, I'm truly sorry, Bangaram — my heart only ever meant pure love and good for you. 🫂💗"></p>
+              <p class="hand-promise-line highlight" data-text="I want this, your hand in mine, and you — forever, my bestieeee. 🤝❤️"></p>
+            </div>
+            <div id="hand-hold-status" class="live-chat-reply">Press &amp; hold the button on our hand photo whenever you want to feel me beside you! 💗</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 15: MOONLIGHT LOVE -->
+    <section class="book-page moonlight-section" data-page="14" data-title="Moonlight 🌙">
+      <canvas id="moonlight-sky-canvas" class="moonlight-sky-canvas" aria-hidden="true"></canvas>
+      <div class="moon-orb" aria-hidden="true"></div>
+
+      <div class="page-inner">
+        <div class="moonlight-grid">
+          <div class="moonlight-video-card">
+            <video
+              data-src="assets/videos/moonlight-cuddle.mp4"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+            ></video>
+          </div>
+
+          <div class="moonlight-copy">
+            <span class="section-tag dark">🌙 Under The Night Sky</span>
+            <p id="moonlight-quote" class="moonlight-quote" data-text="“Even under a million stars, Lalli, you would always be my favourite. ✨🌙💗”"></p>
+            <p id="moonlight-body" class="moonlight-body" data-text="Distance doesn't stop me from caring about you, Bangaram. Honestly, ee night nee pakkana kurchoni, ninnu tight ga pattukoni, nuvvu happy ga navvuthu padukunela chudali ani chala miss avthunna... 🥺💞🧸"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 16: FINAL EMOTIONAL MESSAGE (LIVE TYPED LINE BY LINE) -->
+    <section class="book-page ending-section" data-page="15" data-title="Promises ❤️">
+      <canvas id="ending-stars-canvas" class="ending-stars-canvas" aria-hidden="true"></canvas>
+
+      <div class="page-inner ending-content text-center">
+        <div id="ending-bears-wrap" style="margin-bottom: 10px;"></div>
+
+        <div id="ending-lines" class="ending-lines">
+          <p class="ending-line" data-text="Before you close this, Lalli... 🥺💗"></p>
+          <p class="ending-line" data-text="promise me one thing, Bangaram."></p>
+          <p class="ending-line" data-text="I wish I could be right beside you to make you breakfast, hot coffee & take care of you today... ☕🥞💗"></p>
+          <p class="ending-line" data-text="get well soon, my bestieeee!! tondaraga set avvu Lalli, eat properly & rest nicely! 🌷💕"></p>
+          <p class="ending-line" data-text="keep smiling, keep shining and never forget how much you mean to me. ✨👑"></p>
+          <p class="ending-line" data-text="your smile is honestly my favourite thing — hope this little world made you feel loved today! 😊💖"></p>
+          <p class="ending-line" data-text="I am always with you... sending the biggest hug in the whole universe, chala miss avthunna ra! 🫂🧸"></p>
+          <p class="ending-line love-shout" data-text="LOVE YOUUUUU MY BESTIEEEE LALLI!! ❤️❤️❤️"></p>
+        </div>
+
+        <button id="replay-ending-btn" class="btn-romantic cream" type="button">
+          Replay these messages ✨
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 17: MY SIGNATURE -->
+    <section class="book-page signature-section" data-page="16" data-title="Signature ✍️">
+      <canvas id="signature-petals-canvas" class="signature-petals-canvas" aria-hidden="true"></canvas>
+
+      <div class="page-inner">
+        <div class="signature-card">
+          <div id="signature-bears-bg" style="margin-bottom: 8px;"></div>
+          <p id="sig-intro" class="sig-intro" data-text="Made with endless love, just for you Lalli... 🥺💗"></p>
+
+          <div class="signature-svg-wrap" aria-label="By KLennyyyy">
+            <svg class="signature-text-svg" viewBox="0 0 540 120" role="img" aria-label="By KLennyyyy">
+              <text x="50%" y="84" text-anchor="middle" class="sig-stroke-text">By KLennyyyy</text>
+            </svg>
+          </div>
+
+          <p id="sig-outro" class="sig-outro" data-text="with lots of Love ❤️🧸✨"></p>
+
+          <div class="sig-actions">
+            <button id="go-feedback-btn" class="btn-romantic" type="button">
+              ⭐ Tell Me How You Felt
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 18: LALLI'S FEEDBACK & STAR RATING (FINAL SCREEN) -->
+    <section class="book-page feedback-section" data-page="17" data-title="Your Feedback ⭐">
+      <div class="page-inner">
+        <div class="glass-card feedback-card">
+          <span class="section-tag">⭐ Just One Last Thing</span>
+          <h2 class="section-heading">How Was Our Little World, Lalli? 🥺💗</h2>
+
+          <div id="feedback-bear-stage" class="feedback-bear-stage"></div>
+
+          <div id="stars-row" class="stars-row" role="radiogroup" aria-label="Rate from 1 to 5 stars">
+            <button class="star-btn" type="button" data-star="1" aria-label="1 star">★</button>
+            <button class="star-btn" type="button" data-star="2" aria-label="2 stars">★</button>
+            <button class="star-btn" type="button" data-star="3" aria-label="3 stars">★</button>
+            <button class="star-btn" type="button" data-star="4" aria-label="4 stars">★</button>
+            <button class="star-btn" type="button" data-star="5" aria-label="5 stars">★</button>
+          </div>
+
+          <p id="feedback-reaction-text" class="feedback-reaction-text">Tap a star from 1 to 5, Bangaram! ⭐</p>
+
+          <label for="feedback-opinion" style="display:block;text-align:left;font-weight:700;font-size:0.88rem;margin-bottom:5px;color:var(--ink);">
+            Your opinion on this, Lalli 🥺✍️
+          </label>
+          <textarea
+            id="feedback-opinion"
+            class="feedback-textarea"
+            placeholder="Write anything in your heart, my bestieeee... (Did it make you smile?)"
+          ></textarea>
+
+          <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
+            <button id="submit-feedback-btn" class="btn-romantic" type="button">
+              💌 Send My Reply to KLennyyyy
+            </button>
+            <button id="replay-home-btn" class="btn-romantic cream" type="button">
+              🧸 Replay From Home
+            </button>
+            <button id="logout-home-btn" class="btn-romantic lavender" type="button">
+              🔒 Lock &amp; Return to Login
+            </button>
+          </div>
+
+          <div id="feedback-sent-box" class="feedback-sent-box hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floating Storybook Page-to-Page Navigation Dock -->
+    <nav class="story-nav-dock" aria-label="Storybook page navigation">
+      <!-- Desktop Back/Dots/Next -->
+      <button id="nav-prev-btn" class="nav-arrow-btn desktop-only-nav" type="button">← Back</button>
+      <div id="page-dots" class="page-dots desktop-only-nav" aria-label="Jump to page"></div>
+      <button id="nav-next-btn" class="nav-arrow-btn primary desktop-only-nav" type="button">Next Page ➜</button>
+
+      <!-- Mobile iPhone-Style Floating Icon Bar -->
+      <div class="mobile-iphone-bar" role="tablist" aria-label="Mobile quick navigation">
+        <button id="mob-back-btn" class="iphone-tab-btn" type="button" aria-label="Previous page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          <span>Back</span>
+        </button>
+        <button class="iphone-tab-btn" type="button" data-jump="0" aria-label="Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+          <span>Home</span>
+        </button>
+        <button class="iphone-tab-btn" type="button" data-jump="1" aria-label="Love Story">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Story</span>
+        </button>
+        <button class="iphone-tab-btn" type="button" data-jump="4" aria-label="Hugs">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span>Hugs</span>
+        </button>
+        <button class="iphone-tab-btn" type="button" data-jump="12" aria-label="Photos & Videos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 15l-4.5-4.5L7 20"/></svg>
+          <span>Gallery</span>
+        </button>
+        <button id="mob-next-btn" class="iphone-tab-btn" type="button" aria-label="Next page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+          <span>Next</span>
+        </button>
+      </div>
+    </nav>
+  </main>
+
+  <script defer src="js/bears.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/effects.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

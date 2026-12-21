@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Teddy Bear Scene Renderer</title>
+  <style>
+    body { margin: 0; background: #000; display: flex; align-items: center; justify-content: center; }
+    canvas { display: block; width: 800px; height: 500px; }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="800" height="500"></canvas>
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+
+    const INK = '#442823';
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function easeInOut(t) {
+      t = clamp01(t);
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+    function easeOutBack(t) {
+      t = clamp01(t);
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+    function seeded(n) {
+      const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    function drawHeart(x, y, size, color, alpha = 1, rot = 0, outline = false) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      const s = size;
+      ctx.moveTo(0, s * 0.35);
+      ctx.bezierCurveTo(-s * 0.6, -s * 0.15, -s * 0.55, -s * 0.75, 0, -s * 0.38);
+      ctx.bezierCurveTo(s * 0.55, -s * 0.75, s * 0.6, -s * 0.15, 0, s * 0.35);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      if (outline) {
+        ctx.lineWidth = Math.max(1.5, s * 0.09);
+        ctx.strokeStyle = INK;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSparkle(x, y, size, color, alpha = 1, rot = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        ctx.lineTo(Math.cos(a) * size, Math.sin(a) * size);
+        ctx.lineTo(Math.cos(a + Math.PI / 4) * size * 0.28, Math.sin(a + Math.PI / 4) * size * 0.28);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPetal(x, y, size, rot, color, alpha = 0.85) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, size, size * 0.58, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFlower(x, y, size, petalColor, centerColor, rot = 0, stemH = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      if (stemH > 0) {
+        ctx.strokeStyle = '#6FAE7B';
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(4, stemH * 0.5, 0, stemH);
+        ctx.stroke();
+        // tiny leaf
+        ctx.fillStyle = '#84C98E';
+        ctx.beginPath();
+        ctx.ellipse(7, stemH * 0.55, 7, 3.8, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+      ctx.rotate(rot);
+      for (let i = 0; i < 5; i++) {
+        const a = (i * Math.PI * 2) / 5;
+        ctx.save();
+        ctx.rotate(a);
+        ctx.fillStyle = petalColor;
+        ctx.beginPath();
+        ctx.ellipse(0, -size * 0.55, size * 0.38, size * 0.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = centerColor;
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawRose(x, y, size, color = '#FF7FA8') {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(-size * 0.15, -size * 0.1, size * 0.58, 0.2, Math.PI * 1.7);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(size * 0.1, size * 0.05, size * 0.28, 0, Math.PI * 1.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawButterfly(x, y, flap, color = '#FFB8E0', scale = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      const wingW = 11 * (0.4 + 0.6 * Math.abs(Math.sin(flap)));
+      ctx.fillStyle = color;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      // Left wing
+      ctx.beginPath();
+      ctx.ellipse(-wingW * 0.65, -3, wingW * 0.7, 9, -0.35, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // Right wing
+      ctx.beginPath();
+      ctx.ellipse(wingW * 0.65, -3, wingW * 0.7, 9, 0.35, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // Body
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 2, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPastelBackdrop(t, variant = 'day') {
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      if (variant === 'night') {
+        grad.addColorStop(0, '#10193A');
+        grad.addColorStop(0.55, '#1D2958');
+        grad.addColorStop(1, '#2D3168');
+      } else if (variant === 'cozy') {
+        grad.addColorStop(0, '#FFEBF3');
+        grad.addColorStop(0.5, '#F4ECFF');
+        grad.addColorStop(1, '#FFF4E8');
+      } else if (variant === 'sunset') {
+        grad.addColorStop(0, '#FFD9EC');
+        grad.addColorStop(0.55, '#E9DFFF');
+        grad.addColorStop(1, '#DDF1FF');
+      } else {
+        grad.addColorStop(0, '#FFF1F7');
+        grad.addColorStop(0.55, '#F2EBFF');
+        grad.addColorStop(1, '#E6F5FF');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft dreamy bokeh glows
+      for (let i = 0; i < 8; i++) {
+        const bx = seeded(i + 1) * W;
+        const by = seeded(i + 20) * H * 0.72;
+        const br = 45 + seeded(i + 40) * 65;
+        const pulse = 0.08 + 0.05 * Math.sin(t * Math.PI * 2 + i);
+        ctx.fillStyle = variant === 'night'
+          ? `rgba(255, 200, 235, ${pulse * 0.9})`
+          : `rgba(255, 255, 255, ${pulse * 3.5})`;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawGardenGround(scrollX = 0, variant = 'day') {
+      // Soft rolling meadow
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.74);
+      ctx.quadraticCurveTo(W * 0.28, H * 0.69, W * 0.55, H * 0.73);
+      ctx.quadraticCurveTo(W * 0.82, H * 0.77, W, H * 0.71);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
+      ctx.closePath();
+      const g = ctx.createLinearGradient(0, H * 0.7, 0, H);
+      if (variant === 'night') {
+        g.addColorStop(0, '#273668');
+        g.addColorStop(1, '#1A244A');
+      } else {
+        g.addColorStop(0, '#C7EDC8');
+        g.addColorStop(1, '#A6DFAF');
+      }
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.strokeStyle = variant === 'night' ? '#495D9E' : '#7BC188';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Little doodle flowers scattered across ground
+      const flowerColors = ['#FF9EC4', '#FFD479', '#D6B8FF', '#FF85B3', '#FFF5B8'];
+      for (let i = 0; i < 14; i++) {
+        let fx = ((seeded(i + 100) * (W + 120) - scrollX) % (W + 120));
+        if (fx < -60) fx += W + 120;
+        const fy = H * 0.77 + seeded(i + 200) * (H * 0.18);
+        const col = flowerColors[i % flowerColors.length];
+        drawFlower(fx, fy, 7 + seeded(i + 300) * 4, col, '#FFE57F', Math.sin(i) * 0.4, 14);
+      }
+      ctx.restore();
+    }
+
+    function drawNightSky(t) {
+      // Twinkling stars
+      for (let i = 0; i < 42; i++) {
+        const sx = seeded(i + 500) * W;
+        const sy = seeded(i + 600) * H * 0.68;
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * Math.PI * 2 + i * 0.7));
+        const r = 1.4 + seeded(i + 700) * 2.3;
+        if (i % 7 === 0) {
+          drawSparkle(sx, sy, r * 2.5, '#FFF5B8', tw, t * 0.6 + i);
+        } else {
+          ctx.fillStyle = `rgba(255, 248, 215, ${tw})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      // Glowing crescent moon
+      ctx.save();
+      ctx.translate(W * 0.82, H * 0.22);
+      const glow = ctx.createRadialGradient(0, 0, 12, 0, 0, 82);
+      glow.addColorStop(0, 'rgba(255, 245, 190, 0.45)');
+      glow.addColorStop(1, 'rgba(255, 245, 190, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 82, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFF3BD';
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#17234C';
+      ctx.beginPath();
+      ctx.arc(13, -7, 29, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /**
+     * Consistent 2D Kawaii Hand-Drawn Doodle Teddy Bear
+     * Matched to reference Milk & Mocha aesthetic:
+     * - Big round head flowing seamlessly into chubby pear body (no separate belly patch, no bow)
+     * - Wide-set low dot eyes, tiny 'T' mouth / happy open mouth, soft blush ovals
+     * - White bear = me (pink inner ears), Brown bear = Lalli (golden-tan inner ears & tan muzzle)
+     */
+    function drawTeddy(opts) {
+      const {
+        x, y,
+        variant = 'white',
+        scale = 1,
+        facing = 1, // 1 right, -1 left
+        headTilt = 0,
+        bodyTilt = 0,
+        squashX = 1,
+        squashY = 1,
+        eyes = 'normal', // 'normal' | 'happy' | 'closed' | 'sad' | 'wink' | 'shy'
+        mouth = 'cute', // 'cute' | 'smile' | 'kiss' | 'sad' | 'open'
+        blushIntensity = 1,
+        leftArmAngle = 0.25,
+        rightArmAngle = -0.25,
+        legSwing = 0,
+        sit = false,
+        tear = false,
+        feverPatch = false
+      } = opts;
+
+      const fur = variant === 'white' ? '#FFFDFB' : '#C88E56';
+      const inner = variant === 'white' ? '#FFB5C6' : '#F6D99F';
+      const muzzleCol = variant === 'white' ? '#FFF5F7' : '#F3D29C';
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale * squashX, scale * squashY);
+
+      // Soft shadow beneath bear
+      ctx.save();
+      ctx.fillStyle = 'rgba(68, 40, 35, 0.14)';
+      ctx.beginPath();
+      ctx.ellipse(0, sit ? 54 : 66, 40, 9.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.rotate(bodyTilt);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Tiny stubby tail behind
+      ctx.save();
+      ctx.fillStyle = fur;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(-facing * 30, 38, 8.5, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // Legs
+      if (sit) {
+        [-20, 20].forEach((lx, idx) => {
+          ctx.save();
+          ctx.translate(lx, 44);
+          ctx.rotate(idx === 0 ? -0.32 : 0.32);
+          ctx.fillStyle = fur;
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 12, 16, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = inner;
+          ctx.beginPath();
+          ctx.ellipse(0, -2, 6, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      } else {
+        [-15, 15].forEach((lx, idx) => {
+          ctx.save();
+          ctx.translate(lx, 43);
+          ctx.rotate(idx === 0 ? legSwing : -legSwing);
+          ctx.fillStyle = fur;
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 11, 11.5, 15.5, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      function drawArm(side, angle) {
+        ctx.save();
+        ctx.translate(side * 27, 10);
+        ctx.rotate(angle);
+        ctx.fillStyle = fur;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.ellipse(0, 13, 10, 17, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      if (facing >= 0) drawArm(-1, leftArmAngle);
+      else drawArm(1, rightArmAngle);
+
+      // Chubby pear torso (clean, no separate belly oval, matching reference!)
+      ctx.save();
+      ctx.fillStyle = fur;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 23, 30, 31, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      if (facing >= 0) drawArm(1, rightArmAngle);
+      else drawArm(-1, leftArmAngle);
+
+      // Big round kawaii head
+      ctx.save();
+      ctx.translate(0, -22);
+      ctx.rotate(headTilt);
+
+      // Small rounded ears set nicely on top-sides
+      [-31, 31].forEach((ex) => {
+        ctx.save();
+        ctx.translate(ex, -27);
+        ctx.fillStyle = fur;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 3.3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 13, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = inner;
+        ctx.beginPath();
+        ctx.arc(0, 1, 7.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      ctx.fillStyle = fur;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 44, 37, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      const fx = facing * 7;
+
+      if (feverPatch) {
+        ctx.save();
+        ctx.translate(fx - 6, -21);
+        ctx.rotate(-0.08);
+        ctx.fillStyle = '#BEE7FF';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(-13, -6, 26, 12, 4);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Soft round pink/peach cheek blushes matching reference
+      ctx.fillStyle = variant === 'white'
+        ? `rgba(255, 178, 198, ${0.72 * blushIntensity})`
+        : `rgba(244, 130, 122, ${0.55 * blushIntensity})`;
+      ctx.beginPath();
+      ctx.ellipse(fx - 25, 10, 10.5, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(fx + 25, 10, 10.5, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Muzzle (prominent golden-tan on brown bear, subtle on white bear)
+      if (variant === 'brown') {
+        ctx.fillStyle = muzzleCol;
+        ctx.beginPath();
+        ctx.ellipse(fx, 13, 13.5, 10.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Wide-set low kawaii dot eyes
+      const eyeLX = fx - 17;
+      const eyeRX = fx + 17;
+      const eyeY = 4;
+      ctx.strokeStyle = INK;
+      ctx.fillStyle = INK;
+      ctx.lineWidth = 2.8;
+
+      function drawSingleEye(ex, ey, mode) {
+        if (mode === 'happy') {
+          ctx.beginPath();
+          ctx.arc(ex, ey + 2, 5.2, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+        } else if (mode === 'closed' || mode === 'shy') {
+          ctx.beginPath();
+          ctx.arc(ex, ey - 1, 5.2, 0.15 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+        } else if (mode === 'sad') {
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, 3.6, 4.1, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          const dir = ex < fx ? -1 : 1;
+          ctx.moveTo(ex - 4.5, ey - 6.5 - dir * 2);
+          ctx.lineTo(ex + 4.5, ey - 6.5 + dir * 2);
+          ctx.stroke();
+          ctx.lineWidth = 2.8;
+        } else {
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, 3.8, 4.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      drawSingleEye(eyeLX, eyeY, eyes === 'wink' ? 'happy' : eyes);
+      drawSingleEye(eyeRX, eyeY, eyes === 'wink' ? 'normal' : eyes);
+
+      if (tear) {
+        ctx.fillStyle = '#8CD8FF';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(eyeLX - 2, eyeY + 5);
+        ctx.quadraticCurveTo(eyeLX - 7, eyeY + 12, eyeLX - 2, eyeY + 14);
+        ctx.quadraticCurveTo(eyeLX + 3, eyeY + 12, eyeLX - 2, eyeY + 5);
+        ctx.fill(); ctx.stroke();
+      }
+
+      // Tiny nose + Milk & Mocha style 'T' / 'Y' mouth
+      ctx.fillStyle = INK;
+      ctx.beginPath();
+      ctx.ellipse(fx, 8, 3.8, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.3;
+      if (mouth === 'open') {
+        ctx.fillStyle = '#FF8FA8';
+        ctx.beginPath();
+        ctx.arc(fx, 12, 6.8, 0, Math.PI);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      } else if (mouth === 'kiss') {
+        ctx.beginPath();
+        ctx.arc(fx + facing * 3, 12, 3, -0.5 * Math.PI, 0.6 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(fx + facing * 3, 16, 3, -0.5 * Math.PI, 0.6 * Math.PI);
+        ctx.stroke();
+      } else if (mouth === 'sad') {
+        ctx.beginPath();
+        ctx.moveTo(fx, 9.5);
+        ctx.lineTo(fx, 13);
+        ctx.moveTo(fx, 13);
+        ctx.lineTo(fx - 4.5, 16);
+        ctx.moveTo(fx, 13);
+        ctx.lineTo(fx + 4.5, 16);
+        ctx.stroke();
+      } else if (mouth === 'smile') {
+        ctx.beginPath();
+        ctx.moveTo(fx, 9.5);
+        ctx.lineTo(fx, 13);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(fx - 3.2, 13, 3.2, 0.05 * Math.PI, 0.95 * Math.PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(fx + 3.2, 13, 3.2, 0.05 * Math.PI, 0.95 * Math.PI);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(fx, 9.5);
+        ctx.lineTo(fx, 13.5);
+        ctx.moveTo(fx, 13.5);
+        ctx.lineTo(fx - 4, 15.5);
+        ctx.moveTo(fx, 13.5);
+        ctx.lineTo(fx + 4, 15.5);
+        ctx.stroke();
+      }
+
+      ctx.restore(); // head
+      ctx.restore(); // bear
+    }
+
+    function drawBouquet(x, y, rot = -0.2, scale = 1) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.scale(scale, scale);
+      // Cream paper cone
+      ctx.fillStyle = '#FFF2E2';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-22, -6);
+      ctx.lineTo(22, -6);
+      ctx.lineTo(2, 34);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Ribbon
+      ctx.fillStyle = '#FF93B8';
+      ctx.beginPath();
+      ctx.roundRect(-8, 12, 16, 6, 3);
+      ctx.fill(); ctx.stroke();
+
+      // Green leaves
+      ctx.fillStyle = '#8CD398';
+      ctx.beginPath();
+      ctx.ellipse(-18, -14, 10, 6, -0.5, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(18, -14, 10, 6, 0.5, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Pink roses
+      drawRose(-12, -16, 11, '#FF8FB8');
+      drawRose(12, -16, 11, '#FFA6C9');
+      drawRose(0, -24, 12.5, '#FF75A4');
+      drawRose(0, -10, 10.5, '#FFB3D1');
+      ctx.restore();
+    }
+
+    function drawHugPair(cx, cy, hugAmount, t, opts = {}) {
+      const {
+        extraSquish = 0,
+        kiss = false,
+        sadToHappy = 0, // 0 sad, 1 happy
+        scale = 1.15
+      } = opts;
+
+      const dist = lerp(96, 38, hugAmount);
+      const bob = Math.sin(t * Math.PI * 4) * 3 * hugAmount;
+      const sway = Math.sin(t * Math.PI * 2) * 0.05 * hugAmount;
+
+      // Brown bear = boy (left)
+      drawTeddy({
+        x: cx - dist,
+        y: cy + bob,
+        variant: 'brown',
+        scale,
+        facing: 1,
+        bodyTilt: lerp(0, 0.14 + sway, hugAmount),
+        headTilt: kiss ? 0.22 : lerp(0, 0.12, hugAmount),
+        squashX: 1 - extraSquish * 0.05,
+        squashY: 1 + extraSquish * 0.04,
+        eyes: kiss ? 'closed' : (hugAmount > 0.7 ? 'happy' : 'normal'),
+        mouth: kiss ? 'kiss' : 'smile',
+        blushIntensity: 1 + hugAmount * 0.4,
+        leftArmAngle: lerp(0.3, -0.45, hugAmount),
+        rightArmAngle: lerp(-0.3, -1.15, hugAmount),
+      });
+
+      // White bear = Lalli / girl (right)
+      let girlEyes = hugAmount > 0.7 ? 'happy' : 'normal';
+      let girlMouth = 'smile';
+      if (kiss) { girlEyes = 'shy'; girlMouth = 'smile'; }
+      if (opts.useSadState) {
+        girlEyes = sadToHappy < 0.55 ? 'sad' : 'happy';
+        girlMouth = sadToHappy < 0.55 ? 'sad' : 'open';
+      }
+
+      drawTeddy({
+        x: cx + dist,
+        y: cy + bob,
+        variant: 'white',
+        scale,
+        facing: -1,
+        bodyTilt: lerp(0, -0.14 + sway, hugAmount),
+        headTilt: kiss ? -0.1 : lerp(0, -0.1, hugAmount),
+        squashX: 1 - extraSquish * 0.05,
+        squashY: 1 + extraSquish * 0.04,
+        eyes: girlEyes,
+        mouth: girlMouth,
+        tear: opts.useSadState && sadToHappy < 0.5,
+        blushIntensity: kiss ? 1.55 : 1 + hugAmount * 0.35,
+        leftArmAngle: lerp(0.3, 1.15, hugAmount),
+        rightArmAngle: lerp(-0.3, 0.45, hugAmount),
+      });
+    }
+
+    const SCENES = {
+      'welcome-hug'(t) {
+        drawPastelBackdrop(t, 'sunset');
+        drawGardenGround(0, 'day');
+        // Brown teddy (boy) approaches White teddy (Lalli) and hugs her
+        const boyX = lerp(215, 360, easeInOut(clamp01(t / 0.45)));
+        const girlX = lerp(555, 442, easeInOut(clamp01(t / 0.45)));
+        const walkStep = t < 0.45 ? Math.sin(t * Math.PI * 12) * 0.32 : 0;
+
+        if (t < 0.45) {
+          drawTeddy({
+            x: boyX, y: 295 + Math.abs(Math.sin(t * Math.PI * 12)) * -7,
+            variant: 'brown', scale: 1.18, facing: 1,
+            eyes: 'happy', mouth: 'smile',
+            rightArmAngle: -0.7, leftArmAngle: 0.4, legSwing: walkStep
+          });
+          drawTeddy({
+            x: girlX, y: 295,
+            variant: 'white', scale: 1.18, facing: -1,
+            eyes: 'normal', mouth: 'smile',
+            leftArmAngle: 0.65, rightArmAngle: -0.3
+          });
+        } else {
+          drawHugPair(400, 295, 1, t, { scale: 1.18 });
+        }
+
+        for (let i = 0; i < 12; i++) {
+          const px = (seeded(i + 10) * W + t * 140) % (W + 40) - 20;
+          const py = (seeded(i + 30) * H + t * 180) % (H + 40) - 20;
+          drawPetal(px, py, 7, t * 6 + i, i % 2 === 0 ? '#FFB8D2' : '#FFE0EC', 0.8);
+        }
+        if (t > 0.4) {
+          for (let i = 0; i < 8; i++) {
+            const ht = ((t - 0.4) * 1.4 + i * 0.13) % 1;
+            const hx = 340 + seeded(i + 90) * 120 + Math.sin(ht * 6 + i) * 15;
+            const hy = lerp(240, 65, ht);
+            drawHeart(hx, hy, 12 + (i % 3) * 4, i % 2 === 0 ? '#FF6B9D' : '#FFA6C9', Math.sin(ht * Math.PI));
+          }
+        }
+      },
+
+      'scene-1-big-hug'(t) {
+        drawPastelBackdrop(t, 'day');
+        drawGardenGround(0, 'day');
+        const runP = clamp01(t / 0.36);
+        const bounce = t > 0.36 ? Math.sin((t - 0.36) * Math.PI * 6) * Math.exp(-(t - 0.36) * 4) * 0.12 : 0;
+
+        if (t < 0.36) {
+          const bx = lerp(120, 355, easeInOut(runP));
+          const bob = -Math.abs(Math.sin(t * Math.PI * 18)) * 16;
+          drawTeddy({
+            x: bx, y: 295 + bob, variant: 'brown', scale: 1.2, facing: 1,
+            bodyTilt: 0.18, eyes: 'happy', mouth: 'open',
+            leftArmAngle: -0.8, rightArmAngle: -1.1,
+            legSwing: Math.sin(t * Math.PI * 18) * 0.55
+          });
+          drawTeddy({
+            x: 475, y: 295, variant: 'white', scale: 1.2, facing: -1,
+            eyes: 'happy', mouth: 'open',
+            leftArmAngle: 0.9, rightArmAngle: -0.4
+          });
+        } else {
+          drawHugPair(400, 295, 1, t, { scale: 1.22, extraSquish: 1 + bounce * 6 });
+        }
+
+        for (let i = 0; i < 16; i++) {
+          const phase = (t * 1.15 + i * 0.09) % 1;
+          const hx = 140 + seeded(i + 400) * 520 + Math.sin(phase * 5 + i) * 18;
+          const hy = lerp(340, 40, phase);
+          const alpha = (t > 0.32 ? 1 : 0.35) * Math.sin(phase * Math.PI);
+          drawHeart(hx, hy, 11 + (i % 4) * 4, i % 3 === 0 ? '#FF5C93' : '#FF94BA', alpha, Math.sin(i + t * 4) * 0.2, i % 4 === 0);
+        }
+      },
+
+      'scene-2-forehead-kiss'(t) {
+        drawPastelBackdrop(t, 'cozy');
+        drawGardenGround(0, 'day');
+
+        const lean = Math.sin(clamp01((t - 0.15) / 0.55) * Math.PI);
+        const boyX = lerp(320, 354, lean);
+        const girlX = lerp(475, 444, lean);
+
+        // Brown teddy (boy) leaning in gently to kiss White teddy's forehead
+        drawTeddy({
+          x: boyX, y: 292, variant: 'brown', scale: 1.24, facing: 1,
+          bodyTilt: lean * 0.16,
+          headTilt: lean * 0.25,
+          eyes: lean > 0.3 ? 'closed' : 'happy',
+          mouth: lean > 0.3 ? 'kiss' : 'smile',
+          leftArmAngle: 0.25,
+          rightArmAngle: lerp(-0.3, -1.05, lean),
+        });
+
+        // White teddy (Lalli) blushing shyly & smiling
+        drawTeddy({
+          x: girlX, y: 300, variant: 'white', scale: 1.18, facing: -1,
+          bodyTilt: -lean * 0.08,
+          headTilt: -lean * 0.12,
+          eyes: lean > 0.25 ? 'shy' : 'happy',
+          mouth: 'smile',
+          blushIntensity: 1 + lean * 0.8,
+          leftArmAngle: lerp(0.3, 0.75, lean),
+          rightArmAngle: -0.25
+        });
+
+        if (lean > 0.35) {
+          const pop = Math.sin(clamp01((t - 0.28) / 0.5) * Math.PI);
+          drawHeart(402, 185 - pop * 35, 19 * (0.7 + pop * 0.4), '#FF5E97', pop, 0, true);
+          drawSparkle(370, 195, 10 * pop, '#FFD86B', pop, t * 5);
+          drawSparkle(436, 192, 9 * pop, '#FF9EC4', pop, -t * 5);
+        }
+        for (let i = 0; i < 6; i++) {
+          const ht = (t + i * 0.16) % 1;
+          drawHeart(270 + seeded(i + 80) * 260, lerp(300, 70, ht), 10, '#FF9EC4', Math.sin(ht * Math.PI) * 0.75);
+        }
+      },
+
+      'scene-3-taking-care'(t) {
+        drawPastelBackdrop(t, 'cozy');
+
+        ctx.save();
+        ctx.fillStyle = '#FFE3EC';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(140, 215, 360, 170, 28);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.ellipse(245, 268, 72, 34, -0.05, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#F7DFC8';
+        ctx.beginPath();
+        ctx.roundRect(560, 290, 115, 105, 14);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFD1E3';
+        ctx.beginPath();
+        ctx.roundRect(595, 250, 38, 38, 8);
+        ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 3;
+        for (let s = 0; s < 2; s++) {
+          const sx = 608 + s * 14;
+          const sy = 242 - ((t * 40 + s * 12) % 24);
+          ctx.beginPath();
+          ctx.arc(sx, sy, 6, 0.2, Math.PI * 1.4);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Resting White teddy (Lalli) on pillow
+        ctx.save();
+        ctx.translate(255, 285);
+        ctx.rotate(-0.18);
+        drawTeddy({
+          x: 0, y: 0, variant: 'white', scale: 1.05, facing: 1,
+          eyes: t > 0.65 ? 'happy' : 'closed',
+          mouth: t > 0.65 ? 'smile' : 'cute',
+          feverPatch: true,
+          blushIntensity: 1.25
+        });
+        ctx.restore();
+
+        const cover = easeInOut(clamp01(t / 0.55));
+        const blanketLeft = lerp(240, 175, cover);
+        ctx.save();
+        ctx.fillStyle = '#E5D4FF';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.roundRect(blanketLeft, 278, 490 - blanketLeft, 112, 26);
+        ctx.fill(); ctx.stroke();
+        drawHeart(280, 330, 11, '#FFB4D2', 0.8);
+        drawHeart(355, 315, 10, '#FFB4D2', 0.8);
+        drawHeart(415, 345, 11, '#FFB4D2', 0.8);
+        ctx.restore();
+
+        // Brown teddy (boy) lovingly tending beside bed & patting gently
+        const pat = Math.sin(t * Math.PI * 6) * 0.14;
+        const lean = easeInOut(clamp01(t / 0.4));
+        drawTeddy({
+          x: lerp(515, 448, lean),
+          y: 305,
+          variant: 'brown',
+          scale: 1.15,
+          facing: -1,
+          bodyTilt: -0.14 * lean,
+          headTilt: -0.12 * lean,
+          eyes: 'happy',
+          mouth: 'smile',
+          leftArmAngle: 0.95 + pat,
+          rightArmAngle: -0.2
+        });
+
+        for (let i = 0; i < 6; i++) {
+          const ht = (t + i * 0.17) % 1;
+          drawHeart(290 + i * 28, lerp(230, 85, ht), 11, '#FF80AE', Math.sin(ht * Math.PI));
+        }
+      },
+
+      'scene-4-flowers'(t) {
+        drawPastelBackdrop(t, 'day');
+        drawGardenGround(0, 'day');
+
+        const walkT = clamp01(t / 0.42);
+        const giveT = clamp01((t - 0.42) / 0.28);
+        const bx = lerp(195, 322, easeInOut(walkT));
+        const bqX = lerp(bx + 42, 425, easeInOut(giveT));
+        const bqY = lerp(290, 282, easeInOut(giveT));
+
+        drawTeddy({
+          x: bx, y: 295 + (t < 0.42 ? -Math.abs(Math.sin(t * Math.PI * 14)) * 6 : 0),
+          variant: 'brown', scale: 1.18, facing: 1,
+          eyes: 'happy', mouth: 'smile',
+          blushIntensity: 1.2,
+          rightArmAngle: lerp(-0.8, -0.5, giveT),
+          leftArmAngle: 0.3,
+          legSwing: t < 0.42 ? Math.sin(t * Math.PI * 14) * 0.3 : 0
+        });
+
+        drawTeddy({
+          x: 492, y: 295 + (giveT > 0.7 ? -Math.abs(Math.sin(t * Math.PI * 8)) * 6 : 0),
+          variant: 'white', scale: 1.18, facing: -1,
+          eyes: giveT > 0.5 ? 'happy' : 'normal',
+          mouth: giveT > 0.5 ? 'open' : 'smile',
+          blushIntensity: 1.35,
+          leftArmAngle: lerp(0.3, 0.9, giveT),
+          rightArmAngle: -0.25
+        });
+
+        drawBouquet(bqX, bqY, lerp(-0.22, 0.15, giveT), 1.15);
+
+        for (let i = 0; i < 14; i++) {
+          const pt = (t * 0.9 + i * 0.08) % 1;
+          const px = (seeded(i + 50) * W + pt * 160) % (W + 40) - 20;
+          const py = lerp(-20, H + 20, pt);
+          drawPetal(px, py, 8, pt * 8 + i, i % 2 === 0 ? '#FF9AC2' : '#FFC4DC', 0.85);
+        }
+        if (giveT > 0.4) {
+          for (let i = 0; i < 5; i++) {
+            const ht = ((t - 0.4) * 1.4 + i * 0.18) % 1;
+            drawHeart(410 + (i - 2) * 32, lerp(225, 80, ht), 12, '#FF6FA5', Math.sin(ht * Math.PI));
+          }
+        }
+      },
+
+      'scene-5-cuddle-time'(t) {
+        drawPastelBackdrop(t, 'cozy');
+        ctx.save();
+        ctx.fillStyle = '#FFE4F0';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(400, 385, 250, 62, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        const sway = Math.sin(t * Math.PI * 2) * 0.05;
+        drawTeddy({
+          x: 356, y: 295, variant: 'brown', scale: 1.16, facing: 1,
+          sit: true, bodyTilt: 0.12 + sway, headTilt: 0.14,
+          eyes: 'closed', mouth: 'smile', blushIntensity: 1.25,
+          rightArmAngle: -0.95
+        });
+        drawTeddy({
+          x: 444, y: 298, variant: 'white', scale: 1.14, facing: -1,
+          sit: true, bodyTilt: -0.12 + sway, headTilt: -0.16,
+          eyes: 'closed', mouth: 'smile', blushIntensity: 1.35,
+          leftArmAngle: 0.95
+        });
+
+        ctx.save();
+        ctx.fillStyle = '#FFD3E4';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(278, 316);
+        ctx.quadraticCurveTo(400, 294, 522, 316);
+        ctx.quadraticCurveTo(540, 392, 485, 405);
+        ctx.quadraticCurveTo(400, 418, 315, 405);
+        ctx.quadraticCurveTo(260, 392, 278, 316);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.strokeStyle = '#FFF5F9';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(295, 355);
+        ctx.quadraticCurveTo(400, 342, 505, 355);
+        ctx.stroke();
+        ctx.restore();
+
+        for (let i = 0; i < 8; i++) {
+          const ht = (t + i * 0.125) % 1;
+          drawHeart(320 + seeded(i + 15) * 160, lerp(215, 55, ht), 12 + (i % 2) * 3, i % 2 === 0 ? '#FF75A6' : '#FFB5D2', Math.sin(ht * Math.PI));
+        }
+      },
+
+      'scene-6-holding-hands'(t) {
+        drawPastelBackdrop(t, 'day');
+        drawGardenGround(t * 260, 'day');
+
+        const bob = Math.abs(Math.sin(t * Math.PI * 8)) * -6;
+        const step = Math.sin(t * Math.PI * 8) * 0.34;
+
+        drawTeddy({
+          x: 348, y: 295 + bob, variant: 'brown', scale: 1.16, facing: 1,
+          eyes: 'happy', mouth: 'smile',
+          rightArmAngle: -0.62, leftArmAngle: 0.35 + step * 0.4,
+          legSwing: step
+        });
+        drawTeddy({
+          x: 452, y: 295 + bob, variant: 'white', scale: 1.16, facing: -1,
+          eyes: 'happy', mouth: 'smile',
+          leftArmAngle: 0.62, rightArmAngle: -0.35 - step * 0.4,
+          legSwing: -step
+        });
+
+        const hb = 1 + 0.16 * Math.sin(t * Math.PI * 6);
+        drawHeart(400, 294 + bob, 11 * hb, '#FF689B', 0.95, 0, true);
+
+        drawButterfly(200 + Math.sin(t * Math.PI * 2) * 40, 155 + Math.cos(t * Math.PI * 4) * 18, t * 24, '#FFB3D9', 1.15);
+        drawButterfly(610 + Math.cos(t * Math.PI * 2) * 45, 135 + Math.sin(t * Math.PI * 4) * 20, t * 26 + 1, '#D3B8FF', 1.1);
+
+        for (let i = 0; i < 8; i++) {
+          const px = ((seeded(i + 77) * W - t * 220) % W + W) % W;
+          const py = (seeded(i + 88) * H * 0.7 + t * 90) % (H * 0.85);
+          drawPetal(px, py, 7, t * 5 + i, '#FFC6DC', 0.8);
+        }
+      },
+
+      'scene-7-comforting-her'(t) {
+        drawPastelBackdrop(t, 'cozy');
+        drawGardenGround(0, 'day');
+
+        const approach = easeInOut(clamp01(t / 0.32));
+        const hugT = easeInOut(clamp01((t - 0.28) / 0.25));
+        const cheerT = clamp01((t - 0.45) / 0.35);
+
+        if (t < 0.32) {
+          drawTeddy({
+            x: lerp(210, 358, approach), y: 295,
+            variant: 'brown', scale: 1.18, facing: 1,
+            eyes: 'normal', mouth: 'smile',
+            rightArmAngle: -0.75, legSwing: Math.sin(t * Math.PI * 12) * 0.28
+          });
+          drawTeddy({
+            x: 452, y: 298,
+            variant: 'white', scale: 1.18, facing: -1,
+            headTilt: 0.14, eyes: 'sad', mouth: 'sad', tear: true,
+            leftArmAngle: 0.15, rightArmAngle: -0.15
+          });
+        } else {
+          drawHugPair(402, 296, hugT, t, {
+            scale: 1.18,
+            useSadState: true,
+            sadToHappy: cheerT
+          });
+        }
+
+        if (cheerT > 0.3) {
+          for (let i = 0; i < 9; i++) {
+            const ht = ((t - 0.45) * 1.4 + i * 0.12) % 1;
+            drawHeart(325 + seeded(i + 31) * 155, lerp(240, 65, ht), 11 + (i % 3) * 3, '#FF75A8', Math.sin(ht * Math.PI) * cheerT);
+          }
+        }
+      },
+
+      'scene-8-starlight-love'(t) {
+        drawPastelBackdrop(t, 'night');
+        drawNightSky(t);
+        drawGardenGround(0, 'night');
+
+        const sway = Math.sin(t * Math.PI * 2) * 0.04;
+        drawTeddy({
+          x: 360, y: 310, variant: 'brown', scale: 1.12, facing: 1,
+          sit: true, bodyTilt: 0.09 + sway, headTilt: 0.1,
+          eyes: 'happy', mouth: 'smile', rightArmAngle: -0.95
+        });
+        drawTeddy({
+          x: 440, y: 312, variant: 'white', scale: 1.12, facing: -1,
+          sit: true, bodyTilt: -0.09 + sway, headTilt: -0.12,
+          eyes: 'happy', mouth: 'smile', leftArmAngle: 0.95
+        });
+
+        // Glowing fireflies & pink hearts
+        for (let i = 0; i < 12; i++) {
+          const fx = 110 + seeded(i + 900) * 580 + Math.sin(t * Math.PI * 2 + i) * 22;
+          const fy = 260 + seeded(i + 950) * 150 + Math.cos(t * Math.PI * 2 + i * 1.3) * 14;
+          const fa = 0.4 + 0.6 * Math.sin(t * Math.PI * 4 + i);
+          ctx.fillStyle = `rgba(255, 238, 145, ${fa})`;
+          ctx.beginPath();
+          ctx.arc(fx, fy, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (let i = 0; i < 7; i++) {
+          const ht = (t + i * 0.14) % 1;
+          const hx = 355 + Math.sin(ht * 5 + i) * 38 + 45;
+          drawHeart(hx, lerp(255, 95, ht), 12 + (i % 2) * 4, '#FF7EB3', Math.sin(ht * Math.PI) * 0.9);
+        }
+      },
+
+      'hug-station-extra-hug'(t) {
+        drawPastelBackdrop(t, 'sunset');
+        drawGardenGround(0, 'day');
+        const pulse = Math.sin(t * Math.PI * 4) * 0.5 + 0.5;
+        drawHugPair(400, 295, 1, t, { scale: 1.24, extraSquish: 1.2 + pulse * 0.5 });
+
+        // Ring of floating glowing hearts
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2 + t * Math.PI * 2;
+          const rx = 400 + Math.cos(a) * 195;
+          const ry = 250 + Math.sin(a) * 130;
+          drawHeart(rx, ry, 13 + (i % 3) * 3, i % 2 === 0 ? '#FF6B9E' : '#FFA8CA', 0.85, Math.sin(a) * 0.25, true);
+        }
+      },
+
+      'gift-surprise-hug'(t) {
+        drawPastelBackdrop(t, 'cozy');
+        drawGardenGround(0, 'day');
+        const jump = -Math.abs(Math.sin(t * Math.PI * 4)) * 18;
+        drawHugPair(400, 295 + jump, 1, t, { scale: 1.22, extraSquish: 0.8 });
+
+        // Celebration bursts of petals, sparkles & hearts
+        const colors = ['#FF6B9E', '#FFB3D1', '#FFD86B', '#C7A8FF', '#8EE3FF'];
+        for (let i = 0; i < 20; i++) {
+          const pt = (t * 1.1 + i * 0.05) % 1;
+          const angle = seeded(i + 22) * Math.PI * 2;
+          const dist = pt * (170 + seeded(i + 33) * 180);
+          const px = 400 + Math.cos(angle) * dist;
+          const py = 260 + Math.sin(angle) * dist * 0.7 - pt * 40 + pt * pt * 90;
+          if (i % 2 === 0) {
+            drawHeart(px, py, 10 + (i % 3) * 3, colors[i % colors.length], 1 - pt);
+          } else {
+            drawPetal(px, py, 7, pt * 10 + i, colors[i % colors.length], 1 - pt);
+          }
+        }
+      },
+
+      'moonlight-cuddle'(t) {
+        drawPastelBackdrop(t, 'night');
+        drawNightSky(t);
+
+        // Glowing dreamy clouds
+        ctx.save();
+        for (let c = 0; c < 3; c++) {
+          const cx = ((140 + c * 260 + t * 50) % (W + 160)) - 80;
+          const cy = 115 + (c % 2) * 55;
+          ctx.fillStyle = 'rgba(180, 195, 255, 0.14)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 36, 0, Math.PI * 2);
+          ctx.arc(cx + 34, cy - 8, 42, 0, Math.PI * 2);
+          ctx.arc(cx + 72, cy, 32, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        drawGardenGround(0, 'night');
+
+        const sway = Math.sin(t * Math.PI * 2) * 0.05;
+        drawTeddy({
+          x: 360, y: 310, variant: 'brown', scale: 1.14, facing: 1,
+          sit: true, bodyTilt: 0.12 + sway, headTilt: 0.16,
+          eyes: 'closed', mouth: 'smile', rightArmAngle: -1.0
+        });
+        drawTeddy({
+          x: 438, y: 312, variant: 'white', scale: 1.14, facing: -1,
+          sit: true, bodyTilt: -0.12 + sway, headTilt: -0.15,
+          eyes: 'closed', mouth: 'smile', leftArmAngle: 1.0
+        });
+
+        for (let i = 0; i < 9; i++) {
+          const ht = (t + i * 0.11) % 1;
+          drawHeart(345 + seeded(i + 51) * 110, lerp(255, 70, ht), 12, '#FF80B4', Math.sin(ht * Math.PI));
+        }
+      },
+
+      'hug-station-hug'(t) {
+        // Warm golden-pink sunset room with big squishy cheek-to-cheek hug
+        drawPastelBackdrop(t, 'cozy');
+        // Soft pastel cloud rug
+        ctx.save();
+        ctx.fillStyle = '#FFF0F6';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(400, 385, 240, 56, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        const squeeze = Math.sin(t * Math.PI * 4) * 0.5 + 0.5;
+        drawHugPair(400, 290, 1, t, { scale: 1.32, extraSquish: 0.7 + squeeze * 0.7 });
+
+        for (let i = 0; i < 14; i++) {
+          const ht = (t * 1.2 + i * 0.08) % 1;
+          const hx = 220 + seeded(i + 201) * 360 + Math.sin(ht * 6 + i) * 16;
+          drawHeart(hx, lerp(340, 45, ht), 12 + (i % 3) * 3, i % 2 === 0 ? '#FF629A' : '#FFB2CF', Math.sin(ht * Math.PI), 0, i % 3 === 0);
+        }
+      },
+
+      'hug-station-kiss'(t) {
+        // Dreamy lavender sparkle kiss scene (different framing & rhythm from scene-2)
+        drawPastelBackdrop(t, 'sunset');
+        // Cute pastel heart arch behind them
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 130, 180, 0.35)';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(400, 265, 165, Math.PI, 0);
+        ctx.stroke();
+        ctx.restore();
+        drawGardenGround(0, 'day');
+
+        const pulse = Math.sin(t * Math.PI * 2) * 0.5 + 0.5;
+        drawTeddy({
+          x: lerp(345, 362, pulse), y: 288, variant: 'brown', scale: 1.26, facing: 1,
+          bodyTilt: 0.14 * pulse + 0.08, headTilt: 0.24,
+          eyes: 'closed', mouth: 'kiss', rightArmAngle: -1.05
+        });
+        drawTeddy({
+          x: lerp(455, 438, pulse), y: 298, variant: 'white', scale: 1.2, facing: -1,
+          bodyTilt: -0.06, headTilt: -0.14,
+          eyes: 'shy', mouth: 'smile', blushIntensity: 1.8, leftArmAngle: 0.85
+        });
+
+        // Burst of little kiss hearts & golden sparkles
+        for (let i = 0; i < 10; i++) {
+          const p = (t * 1.1 + i * 0.1) % 1;
+          drawHeart(370 + Math.sin(i * 1.8) * 75, lerp(195, 55, p), 11 + (i % 3) * 3, '#FF5791', Math.sin(p * Math.PI), 0, true);
+          drawSparkle(260 + seeded(i + 305) * 280, 100 + seeded(i + 315) * 180, 9 * Math.abs(Math.sin(t * 6 + i)), '#FFE066', 0.9, t * 4);
+        }
+      },
+
+      'hug-station-hand'(t) {
+        // Seated swing-legs close-up holding hands under fluttering butterflies
+        drawPastelBackdrop(t, 'day');
+        drawGardenGround(0, 'day');
+
+        const sway = Math.sin(t * Math.PI * 2) * 0.06;
+        const handLift = Math.sin(t * Math.PI * 4) * 5;
+
+        drawTeddy({
+          x: 344, y: 300, variant: 'brown', scale: 1.22, facing: 1,
+          sit: true, bodyTilt: sway, eyes: 'happy', mouth: 'open',
+          rightArmAngle: -0.78 + sway, leftArmAngle: 0.35
+        });
+        drawTeddy({
+          x: 456, y: 302, variant: 'white', scale: 1.22, facing: -1,
+          sit: true, bodyTilt: -sway, eyes: 'happy', mouth: 'smile',
+          leftArmAngle: 0.78 - sway, rightArmAngle: -0.35
+        });
+
+        // Glowing heart right over joined paws
+        drawHeart(400, 294 + handLift, 15, '#FF5C94', 0.96, 0, true);
+        drawSparkle(378, 282 + handLift, 8, '#FFE27A', 0.9, t * 5);
+        drawSparkle(422, 282 + handLift, 8, '#FFE27A', 0.9, -t * 5);
+
+        drawButterfly(235 + Math.cos(t * Math.PI * 2) * 35, 165, t * 22, '#FFB3D9', 1.2);
+        drawButterfly(575 + Math.sin(t * Math.PI * 2) * 35, 150, t * 24 + 1, '#CBB2FF', 1.2);
+      },
+
+      'gift-hug-2'(t) {
+        // Happy spinning/bouncing dance hug surrounded by blooming roses
+        drawPastelBackdrop(t, 'sunset');
+        drawGardenGround(0, 'day');
+        const bounce = -Math.abs(Math.sin(t * Math.PI * 6)) * 16;
+        const tilt = Math.sin(t * Math.PI * 4) * 0.09;
+        ctx.save();
+        ctx.translate(400, 295 + bounce);
+        ctx.rotate(tilt);
+        drawHugPair(0, 0, 1, t, { scale: 1.24, extraSquish: 0.9 });
+        ctx.restore();
+
+        for (let i = 0; i < 8; i++) {
+          const rx = 110 + i * 82;
+          const ry = 370 + Math.sin(t * Math.PI * 4 + i) * 6;
+          drawRose(rx, ry, 13, i % 2 === 0 ? '#FF75A4' : '#FFA6C9');
+        }
+        for (let i = 0; i < 12; i++) {
+          const ht = (t + i * 0.09) % 1;
+          drawHeart(200 + seeded(i + 411) * 400, lerp(310, 50, ht), 12, '#FF689D', Math.sin(ht * Math.PI));
+        }
+      },
+
+      'gift-hug-3'(t) {
+        // Ultra-cozy cheek-squish cuddle under falling starlight petals
+        drawPastelBackdrop(t, 'cozy');
+        ctx.save();
+        ctx.fillStyle = '#FFE4F1';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(180, 315, 440, 110, 40);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+        const squish = 0.5 + 0.5 * Math.sin(t * Math.PI * 4);
+        drawHugPair(400, 285, 1, t, { scale: 1.28, kiss: true, extraSquish: 1.1 + squish * 0.4 });
+
+        for (let i = 0; i < 16; i++) {
+          const pt = (t * 0.95 + i * 0.07) % 1;
+          const px = (seeded(i + 511) * W + pt * 120) % W;
+          const py = lerp(-20, H + 10, pt);
+          drawPetal(px, py, 8, pt * 8 + i, i % 2 === 0 ? '#FF94BD' : '#FFD4E6', 0.9);
+          if (i % 3 === 0) drawSparkle(seeded(i + 555) * W, seeded(i + 566) * 280, 8 * Math.abs(Math.sin(t * 5 + i)), '#FFE066', 0.85, t * 3);
+        }
+      }
+    };
+
+    window.SCENE_IDS = Object.keys(SCENES);
+    window.renderFrame = function(sceneId, frameIndex, totalFrames) {
+      const t = (frameIndex % totalFrames) / totalFrames;
+      ctx.clearRect(0, 0, W, H);
+      const fn = SCENES[sceneId];
+      if (!fn) throw new Error('Unknown scene: ' + sceneId);
+      fn(t);
+    };
+  </script>
+</body>
+</html>
